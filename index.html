@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nvrn</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Syne:wght@700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#090406',
+                        neonRed: '#ff454f',
+                        deepRed: '#ba1829',
+                        warmRed: '#ff7869',
+                        surface: '#16090c',
+                    },
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                        syne: ['Syne', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neon-glow': '0 0 30px rgba(255, 69, 79, 0.25), 0 0 60px rgba(255, 69, 79, 0.1)',
+                        'neon-glow-strong': '0 0 40px rgba(255, 69, 79, 0.4), 0 0 80px rgba(255, 69, 79, 0.15)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        img {
+            -webkit-user-drag: none;
+            -webkit-touch-callout: none;
+        }
+        html, body, *, *::before, *::after {
+            cursor: none !important;
+        }
+
+        body { 
+            background-color: #090406; 
+            color: #f3f4f6; 
+            overflow-x: hidden;
+            opacity: 0;
+            transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        body.loaded { opacity: 1; }
+
+        html { scrollbar-gutter: stable; }
+        html::-webkit-scrollbar { width: 10px; }
+        html::-webkit-scrollbar-track { background: #100609; }
+        html::-webkit-scrollbar-thumb {
+            border: 2px solid #100609;
+            border-radius: 999px;
+            background: linear-gradient(#ff5968, #b32340);
+        }
+        html::-webkit-scrollbar-thumb:hover { background: #ff7582; }
+        @supports not selector(::-webkit-scrollbar) {
+            html { scrollbar-width: thin; scrollbar-color: #dc4059 #100609; }
+        }
+
+        #socials, #contact { scroll-margin-top: 4rem; }
+
+        .glow-sphere { 
+            position: fixed; 
+            border-radius: 50%; 
+            filter: blur(140px); 
+            opacity: 0.2; 
+            z-index: 0; 
+            pointer-events: none; 
+            animation: floatSphere 20s ease-in-out infinite;
+        }
+        .glow-sphere:nth-child(2) { animation-delay: -10s; animation-duration: 25s; }
+
+        @keyframes floatSphere {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -40px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.95); }
+        }
+
+        .reveal { 
+            opacity: 0; 
+            transform: translateY(50px); 
+            transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1); 
+            will-change: transform, opacity;
+        }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        .glass-card { 
+            background: rgba(22, 9, 12, 0.55); 
+            backdrop-filter: blur(20px) saturate(1.2); 
+            border: 1px solid rgba(255, 69, 79, 0.08);
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .glass-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .yandex-svg { width: 40px; height: 40px; fill: currentColor; }
+
+        .delay-1 { transition-delay: 0.15s; }
+        .delay-2 { transition-delay: 0.35s; }
+        .delay-3 { transition-delay: 0.55s; }
+
+        .hero-img-wrapper {
+            position: relative;
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .hero-img-wrapper:hover {
+            transform: perspective(1000px) rotateY(-3deg) rotateX(2deg) scale(1.02);
+        }
+        .hero-img-wrapper::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 1rem;
+            background: linear-gradient(135deg, rgba(255, 69, 79,0.4), rgba(255, 120, 105,0.2), rgba(186, 24, 41,0.3));
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            filter: blur(8px);
+        }
+        .hero-img-wrapper:hover::before { opacity: 1; }
+
+        .hero-img-border {
+            position: relative;
+            border-radius: 1rem;
+            padding: 2px;
+            background: linear-gradient(135deg, rgba(255, 69, 79,0.3), rgba(186, 24, 41,0.15), rgba(255, 69, 79,0.3));
+            background-size: 200% 200%;
+            animation: borderFlow 4s ease infinite;
+        }
+        .hero-img-border::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 1rem;
+            background: linear-gradient(135deg, rgba(255, 69, 79,0.5), rgba(255, 120, 105,0.3), rgba(186, 24, 41,0.5), rgba(255, 69, 79,0.5));
+            background-size: 300% 300%;
+            animation: borderRotate 6s linear infinite;
+            z-index: -1;
+            filter: blur(6px);
+            opacity: 0.6;
+        }
+        @keyframes borderFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes borderRotate {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .btn-primary {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #ff454f, #ff7869);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: -1;
+        }
+        .btn-primary:hover::before { opacity: 1; }
+        .btn-primary:hover {
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 0 30px rgba(255, 69, 79, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .btn-secondary:hover {
+            border-color: rgba(255, 69, 79, 0.5);
+            box-shadow: 0 0 20px rgba(255, 69, 79, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .platform-card {
+            position: relative;
+            overflow: hidden;
+        }
+        .platform-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 69, 79,0.15), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+        .platform-card:hover::after { opacity: 1; }
+
+        .social-link {
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .social-link::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translateX(-50%);
+        }
+        .social-link:hover::after { width: 100%; }
+        .social-link:hover {
+            transform: translateY(-4px);
+        }
+
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 256px 256px;
+        }
+
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #ff454f, #ff7869);
+            z-index: 100;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        .contact-glow {
+            position: relative;
+        }
+        .contact-glow::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 1.5rem;
+            background: linear-gradient(135deg, rgba(255, 69, 79,0.3), rgba(255, 120, 105,0.2), rgba(186, 24, 41,0.3));
+            z-index: -1;
+            filter: blur(20px);
+            opacity: 0.5;
+            animation: pulseGlow 4s ease-in-out infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.3; transform: scale(0.98); }
+            50% { opacity: 0.6; transform: scale(1.02); }
+        }
+
+        .stagger-item {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .stagger-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .gradient-text {
+            background-size: 200% 200%;
+            animation: gradientShift 4s ease infinite;
+        }
+
+        .hover-spotify:hover {
+            border-color: rgba(29, 215, 96, 0.5);
+            box-shadow: 0 8px 32px rgba(29, 215, 96, 0.15), 0 0 20px rgba(29, 215, 96, 0.1);
+        }
+        .hover-spotify:hover i { color: #1DB954; }
+        .hover-spotify:hover::after {
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(29,215,96,0.2), transparent 60%);
+        }
+
+        .hover-yandex:hover {
+            border-color: rgba(255, 204, 0, 0.5);
+            box-shadow: 0 8px 32px rgba(255, 204, 0, 0.15), 0 0 20px rgba(255, 204, 0, 0.1);
+        }
+        .hover-yandex:hover svg { color: #FFCC00; }
+        .hover-yandex:hover::after {
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255,204,0,0.2), transparent 60%);
+        }
+
+        .hover-vk-music:hover {
+            border-color: rgba(0, 119, 255, 0.5);
+            box-shadow: 0 8px 32px rgba(0, 119, 255, 0.15), 0 0 20px rgba(0, 119, 255, 0.1);
+        }
+        .hover-vk-music:hover i { color: #0077FF; }
+        .hover-vk-music:hover::after {
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(0,119,255,0.2), transparent 60%);
+        }
+
+        .hover-apple:hover {
+            border-color: rgba(252, 60, 68, 0.5);
+            box-shadow: 0 8px 32px rgba(252, 60, 68, 0.15), 0 0 20px rgba(252, 60, 68, 0.1);
+        }
+        .hover-apple:hover i { color: #FC3C44; }
+        .hover-apple:hover::after {
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(252,60,68,0.2), transparent 60%);
+        }
+
+        .hover-telegram { transition: color 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), text-shadow 0.4s ease; }
+        .hover-telegram:hover { color: #24A1DE; text-shadow: 0 0 20px rgba(36, 161, 222, 0.5); }
+        .hover-telegram:hover::after { background: #24A1DE; }
+
+        .hover-youtube { transition: color 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), text-shadow 0.4s ease; }
+        .hover-youtube:hover { color: #FF0000; text-shadow: 0 0 20px rgba(255, 0, 0, 0.5); }
+        .hover-youtube:hover::after { background: #FF0000; }
+
+        .hover-vk { transition: color 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), text-shadow 0.4s ease; }
+        .hover-vk:hover { color: #0077FF; text-shadow: 0 0 20px rgba(0, 119, 255, 0.5); }
+        .hover-vk:hover::after { background: #0077FF; }
+
+        .dock-nav-item {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            color: #8E8E93;
+            transition: color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            user-select: none;
+            min-width: 56px;
+        }
+        .dock-nav-item:hover {
+            color: #FFFFFF;
+        }
+        .dock-nav-item.active {
+            color: #FFFFFF;
+        }
+        .dock-nav-item.active i, .dock-nav-item.active span {
+            color: #FFFFFF;
+        }
+
+        .dock-pill-indicator {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            background-color: rgba(255, 255, 255, 0.18);
+            border-radius: 9999px;
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), width 0.4s cubic-bezier(0.22, 1, 0.36, 1), height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+            will-change: transform, width, height;
+        }
+
+        .cursor {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            background: #ff454f;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99999;
+            mix-blend-mode: difference;
+            transition: transform 0.15s ease, width 0.3s ease, height 0.3s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        .cursor.hover {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 69, 79, 0.3);
+            border: 2px solid #ff454f;
+        }
+
+        .cursor-trail {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            background: rgba(255, 69, 79, 0.4);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99998;
+            transform: translate(-50%, -50%);
+            transition: transform 0.08s ease;
+        }
+
+        @media (pointer: coarse) {
+            .cursor, .cursor-trail { display: none; }
+            html, body, *, *::before, *::after { cursor: auto !important; }
+        }
+        .liquid-dock {
+        background: #1b0d1466;
+        border: 1px solid #fff8;
+        box-shadow: inset 0 1px 1px #fffd, inset 0 -1px 1px #ffdbe366, inset 0 -4px 8px #10050980, 0 8px 28px #0009;
+    }
+    .liquid-dock::before {
+        content: "";
+        position: absolute;
+        inset: 1px;
+        border-radius: inherit;
+        pointer-events: none;
+        background: linear-gradient(166deg, #fff1, transparent 37%, #ffbdcf16 100%);
+        z-index: 2;
+    }
+    .dock-lens {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        -webkit-backdrop-filter: blur(9px) saturate(155%);
+        backdrop-filter: blur(9px) saturate(155%);
+    }
+    @supports (backdrop-filter: url("#dock-refraction")) {
+        .liquid-dock::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            padding: 7px;
+            backdrop-filter: url("#dock-refraction") saturate(170%);
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+        }
+    }
+    .liquid-dock .dock-pill-indicator {
+        background: linear-gradient(165deg, #ffe9ec45, #ff4c5d28);
+        box-shadow: inset 0 1px 2px #fff8, inset 0 -1px 3px #fff4, 0 3px 10px #0003;
+    }
+    .liquid-dock .dock-nav-item { min-height: 44px; color: #e0d6da; }
+    .liquid-dock .dock-nav-item { padding-inline: 10px; min-width: 50px; }
+    .liquid-dock .dock-nav-item.active { color: white; }
+    @media (max-width: 380px) { .liquid-dock .dock-nav-item { padding-inline: 7px; min-width: 45px; } }
+    @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto !important; }
+        .liquid-dock .dock-pill-indicator { transition: none; }
+    }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-neonRed selection:text-white pb-24">
+
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-trail" id="cursorTrail"></div>
+
+    <div class="noise-overlay"></div>
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <div class="fixed top-[-15%] left-[-15%] w-[60vw] h-[60vw] glow-sphere bg-neonRed"></div>
+    <div class="fixed bottom-[-15%] right-[-15%] w-[60vw] h-[60vw] glow-sphere bg-deepRed"></div>
+
+    <header class="fixed top-0 left-0 w-full z-40 glass-card border-b border-white/5 py-4 px-6 transition-all duration-500" id="header">
+        <div class="max-w-7xl mx-auto flex items-center justify-center md:justify-start">
+            <a href="#" class="font-syne text-xl md:text-2xl font-extrabold tracking-widest text-neonRed hover:brightness-125 transition-all duration-300">
+                nvrn
+            </a>
+        </div>
+    </header>
+
+    <svg class="absolute pointer-events-none" width="0" height="0" aria-hidden="true">
+        <filter id="dock-refraction" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency=".016 .037" numOctaves="1" seed="8" result="displacement"/>
+            <feDisplacementMap in="SourceGraphic" in2="displacement" scale="17" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+    </svg>
+    <div class="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-50 max-w-[96vw]">
+        <nav id="dock-nav" class="liquid-dock relative flex items-center gap-0.5 sm:gap-1 p-1.5 rounded-full" aria-label="Навигация">
+            <span class="dock-lens" aria-hidden="true"></span>
+            <div id="dock-pill" class="dock-pill-indicator" aria-hidden="true"></div>
+            <a href="#hero" class="dock-nav-item active" data-section="hero">
+                <i class="fa-solid fa-house text-base mb-1"></i>
+                <span class="text-[9px] sm:text-[10px] font-semibold tracking-tight">Home</span>
+            </a>
+            <a href="#music" class="dock-nav-item" data-section="music">
+                <i class="fa-solid fa-music text-base mb-1"></i>
+                <span class="text-[9px] sm:text-[10px] font-semibold tracking-tight">Music</span>
+            </a>
+            <a href="https://ccсылка" target="_blank" rel="noopener noreferrer" class="dock-nav-item" data-external="true">
+                <i class="fa-solid fa-compact-disc text-base mb-1"></i>
+                <span class="text-[9px] sm:text-[10px] font-semibold tracking-tight whitespace-nowrap">New Release</span>
+            </a>
+            <a href="#socials" class="dock-nav-item" data-section="socials">
+                <i class="fa-solid fa-share-nodes text-base mb-1"></i>
+                <span class="text-[9px] sm:text-[10px] font-semibold tracking-tight">Social</span>
+            </a>
+            <a href="#contact" class="dock-nav-item" data-section="contact">
+                <i class="fa-solid fa-envelope text-base mb-1"></i>
+                <span class="text-[9px] sm:text-[10px] font-semibold tracking-tight">Contact</span>
+            </a>
+        </nav>
+    </div>
+
+    <section id="hero" class="relative min-h-screen flex items-center justify-center pt-20">
+        <div class="max-w-7xl mx-auto px-6">
+
+            <div class="text-center reveal delay-1">
+                <h1 class="font-syne text-6xl sm:text-7xl lg:text-8xl font-black tracking-tighter text-neonRed mb-8 leading-[0.9]">
+                    nvrn
+                </h1>
+                <div class="flex flex-wrap gap-4 justify-center reveal delay-2">
+                    <a href="#music" class="btn-primary px-8 py-4 bg-white text-black font-bold rounded-full uppercase text-sm tracking-widest">
+                        Listen to releases
+                    </a>
+                    <a href="#contact" class="btn-secondary px-8 py-4 border border-white/20 rounded-full uppercase text-sm tracking-widest">
+                        Contact
+                    </a>
+                </div>
+            </div>
+
+
+        </div>
+    </section>
+
+    <section id="music" class="py-28 px-6 relative z-10 reveal">
+        <div class="max-w-5xl mx-auto">
+            <h2 class="font-syne text-3xl md:text-5xl font-bold text-center mb-20 uppercase tracking-tighter">Music platforms</h2>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                <a href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer" class="platform-card glass-card hover-spotify p-8 rounded-2xl flex flex-col items-center group text-center">
+                    <i class="fa-brands fa-spotify text-4xl mb-4 group-hover:scale-110 transition-transform duration-500"></i>
+                    <span class="text-[10px] font-bold uppercase tracking-widest">Spotify</span>
+                </a>
+
+                <a href="https://music.yandex.ru/" target="_blank" rel="noopener noreferrer" class="platform-card glass-card hover-yandex p-8 rounded-2xl flex flex-col items-center group text-center">
+                    <svg class="yandex-svg mb-4 group-hover:scale-110 transition-transform duration-500" viewBox="0 0 640 640" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M345.1 379.8L257.7 576L194 576L290 366.2C244.9 343.3 214.8 301.8 214.8 225.1C214.7 117.7 282.8 64 363.7 64L446 64L446 576L390.9 576L390.9 379.8L345.1 379.8zM390.9 110.5L361.5 110.5C317.1 110.5 274.1 139.9 274.1 225.1C274.1 307.4 313.5 333.9 361.5 333.9L390.9 333.9L390.9 110.5z"/>
+                    </svg>
+                    <span class="text-[10px] font-bold uppercase tracking-widest">Yandex Music</span>
+                </a>
+
+                <a href="https://vk.ru/" target="_blank" rel="noopener noreferrer" class="platform-card glass-card hover-vk-music p-8 rounded-2xl flex flex-col items-center group text-center">
+                    <i class="fa-brands fa-vk text-4xl mb-4 group-hover:scale-110 transition-transform duration-500"></i>
+                    <span class="text-[10px] font-bold uppercase tracking-widest">VK Music</span>
+                </a>
+                <a href="https://music.apple.com/" target="_blank" rel="noopener noreferrer" class="platform-card glass-card hover-apple p-8 rounded-2xl flex flex-col items-center group text-center">
+                    <i class="fa-brands fa-apple text-4xl mb-4 group-hover:scale-110 transition-transform duration-500"></i>
+                    <span class="text-[10px] font-bold uppercase tracking-widest">Apple Music</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="socials" class="py-28 px-6 bg-white/[0.02] reveal">
+        <div class="max-w-5xl mx-auto text-center">
+            <h2 class="font-syne text-3xl md:text-5xl font-bold mb-20 uppercase tracking-tighter">Social media</h2>
+            <div class="flex flex-wrap justify-center gap-16">
+                <a href="https://t.me/n_v_r_n" target="_blank" rel="noopener noreferrer" class="social-link hover-telegram text-4xl flex flex-col items-center">
+                    <i class="fa-brands fa-telegram"></i>
+                    <span class="text-[10px] mt-3 uppercase tracking-[0.2em] font-bold">Telegram</span>
+                </a>
+                <a href="https://www.youtube.com/@n_v_r_n" target="_blank" rel="noopener noreferrer" class="social-link hover-youtube text-4xl flex flex-col items-center">
+                    <i class="fa-brands fa-youtube"></i>
+                    <span class="text-[10px] mt-3 uppercase tracking-[0.2em] font-bold">YouTube</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="py-28 px-6 relative overflow-hidden reveal">
+        <div class="max-w-3xl mx-auto contact-glow">
+            <div class="glass-card rounded-3xl p-12 md:p-16 text-center border border-neonRed/15 shadow-neon-glow">
+                <h2 class="font-syne text-3xl md:text-4xl font-bold mb-10 uppercase tracking-tighter">Contact:</h2>
+                <div class="flex flex-col md:flex-row justify-center gap-4">
+                    <a href="https://t.me/n_v_r_n?direct" target="_blank" rel="noopener noreferrer" class="px-8 py-4 bg-neonRed rounded-xl font-bold hover:bg-deepRed transition-all duration-300 uppercase text-sm tracking-widest hover:shadow-neon-glow-strong">
+                        Telegram
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-14 border-t border-white/5 text-center text-gray-500 text-[10px] uppercase tracking-widest reveal">
+        &copy; 2026 nvrn. All Rights Reserved.
+    </footer>
+
+    <script>
+        const cursor = document.getElementById('cursor');
+        const cursorTrail = document.getElementById('cursorTrail');
+        let mouseX = 0, mouseY = 0;
+        let trailX = 0, trailY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            cursor.style.left = mouseX + 'px';
+            cursor.style.top = mouseY + 'px';
+        });
+
+        function animateTrail() {
+            trailX += (mouseX - trailX) * 0.15;
+            trailY += (mouseY - trailY) * 0.15;
+            cursorTrail.style.left = trailX + 'px';
+            cursorTrail.style.top = trailY + 'px';
+            requestAnimationFrame(animateTrail);
+        }
+        animateTrail();
+
+        document.querySelectorAll('a, button, .platform-card, .social-link, .dock-nav-item').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                document.body.classList.add('loaded');
+                updatePillPosition();
+            }, 100);
+        });
+
+
+        const revealOptions = {
+            threshold: 0.12,
+            rootMargin: "0px 0px -60px 0px"
+        };
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, revealOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        const staggerObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('visible');
+                    }, index * 100);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.stagger-item').forEach(el => staggerObserver.observe(el));
+
+        document.querySelectorAll('.platform-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = ((e.clientX - rect.left) / rect.width) * 100;
+                const y = ((e.clientY - rect.top) / rect.height) * 100;
+                card.style.setProperty('--mouse-x', x + '%');
+                card.style.setProperty('--mouse-y', y + '%');
+            });
+        });
+
+        const header = document.getElementById('header');
+
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.scrollY;
+            const progress = (currentScroll / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+            document.getElementById('scrollProgress').style.width = progress + '%';
+
+            if (currentScroll > 100) {
+                header.classList.add('py-3');
+                header.classList.remove('py-4');
+                header.style.background = 'rgba(9, 4, 6, 0.8)';
+            } else {
+                header.classList.add('py-4');
+                header.classList.remove('py-3');
+                header.style.background = '';
+            }
+        });
+
+        const dockNav = document.getElementById('dock-nav');
+        const dockPill = document.getElementById('dock-pill');
+        const dockItems = document.querySelectorAll('.dock-nav-item');
+        const sections = document.querySelectorAll('section[id]');
+        let isManualClick = false;
+        let clickTimer = null;
+
+        function updatePillPosition() {
+            const activeItem = document.querySelector('.dock-nav-item.active');
+            if (!activeItem || !dockPill || !dockNav) return;
+
+            const navRect = dockNav.getBoundingClientRect();
+            const itemRect = activeItem.getBoundingClientRect();
+
+            const x = itemRect.left - navRect.left;
+            const y = itemRect.top - navRect.top;
+
+            dockPill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+            dockPill.style.width = `${itemRect.width}px`;
+            dockPill.style.height = `${itemRect.height}px`;
+        }
+
+        function setActiveDockItem() {
+            if (isManualClick) return;
+
+            const scrollY = window.pageYOffset;
+            const scrollPosition = scrollY + (window.innerHeight / 2);
+            const isAtBottom = (window.innerHeight + scrollY) >= (document.documentElement.scrollHeight - 25);
+
+            let currentSectionId = '';
+
+            if (isAtBottom) {
+                currentSectionId = 'contact';
+            } else {
+                sections.forEach(section => {
+                    const top = section.offsetTop;
+                    const height = section.offsetHeight;
+                    if (scrollPosition >= top && scrollPosition < top + height) {
+                        currentSectionId = section.getAttribute('id');
+                    }
+                });
+            }
+
+            if (currentSectionId) {
+                dockItems.forEach(item => {
+                    if (!item.hasAttribute('data-external')) {
+                        if (item.getAttribute('data-section') === currentSectionId) {
+                            item.classList.add('active');
+                        } else {
+                            item.classList.remove('active');
+                        }
+                    }
+                });
+                updatePillPosition();
+            }
+        }
+
+        window.addEventListener('scroll', setActiveDockItem);
+        window.addEventListener('resize', updatePillPosition);
+
+        dockItems.forEach(item => {
+            item.addEventListener('click', function() {
+                if (this.hasAttribute('data-external')) return;
+
+                isManualClick = true;
+                clearTimeout(clickTimer);
+
+                dockItems.forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                updatePillPosition();
+
+                clickTimer = setTimeout(() => {
+                    isManualClick = false;
+                }, 850);
+            });
+        });
+    </script>
+    <script>
+        document.addEventListener('copy', event => event.preventDefault());
+        for (const type of ['contextmenu', 'dragstart']) {
+            document.addEventListener(type, event => {
+                if (event.target instanceof HTMLImageElement) event.preventDefault();
+            });
+        }
+    </script>
+</body>
+</html>
