@@ -248,8 +248,10 @@
             height: 2px;
             background: linear-gradient(90deg, #ff454f, #ff7869);
             z-index: 100;
-            width: 0%;
-            transition: width 0.1s linear;
+            width: 100%;
+            transform: scaleX(0);
+            transform-origin: left center;
+            transition: transform 0.1s linear;
         }
 
         .contact-glow {
@@ -529,15 +531,15 @@
         }
 
         @property --dock-width {
-            syntax: '<length>';
+            syntax: '<number>';
             inherits: true;
-            initial-value: 0px;
+            initial-value: 0;
         }
 
         @property --dock-lift {
-            syntax: '<length>';
+            syntax: '<number>';
             inherits: true;
-            initial-value: 0px;
+            initial-value: 0;
         }
 
         @property --dock-spread {
@@ -549,13 +551,23 @@
         #dock-nav {
             --dock-spring: cubic-bezier(0.21, 1.2, 0.34, 1);
             --dock-muted: #e2a8ad;
-            background-color: rgba(42, 13, 19, 0.88);
+            contain: layout;
             border-color: rgba(255, 69, 79, 0.3);
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 22px rgba(255, 69, 79, 0.12);
             touch-action: pan-y pinch-zoom;
             -webkit-tap-highlight-color: transparent;
-            transition: --dock-x 700ms var(--dock-spring), --dock-width 700ms var(--dock-spring),
-                        --dock-lift 700ms var(--dock-spring), --dock-spread 700ms var(--dock-spring);
+        }
+
+        #dock-nav::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            z-index: -1;
+            border-radius: inherit;
+            background-color: rgba(42, 13, 19, 0.88);
+            -webkit-backdrop-filter: blur(40px);
+            backdrop-filter: blur(40px);
+            pointer-events: none;
         }
 
         @supports (transition-timing-function: linear(0, 1.1, 1)) {
@@ -565,31 +577,57 @@
             }
         }
 
-        #dock-nav.is-pressed {
-            --dock-lift: 5px;
+        #dock-nav.is-pressed .dock-pill-indicator {
+            --dock-lift: 5;
             --dock-spread: 0.2;
             transition: --dock-x 300ms ease-out, --dock-width 300ms ease-out,
                         --dock-lift 300ms ease-out, --dock-spread 300ms ease-out;
         }
 
-        #dock-nav.is-dragging { transition-duration: 55ms, 125ms, 235ms, 140ms; }
+        #dock-nav.is-dragging .dock-pill-indicator { transition-duration: 55ms, 125ms, 235ms, 140ms; }
 
         .dock-pill-indicator {
+            --pill-width: calc(var(--dock-width, 0) * (1 + var(--dock-spread, 0)));
+            --pill-height: calc(var(--dock-height, 0) + var(--dock-lift, 0) * 2.55);
+            --pill-cap: min(var(--pill-width), var(--pill-height));
             position: absolute;
             top: 0;
             left: 0;
             z-index: 1;
-            width: calc(var(--dock-width, 0px) * (1 + var(--dock-spread, 0)));
-            height: calc(var(--dock-height, 0px) + var(--dock-lift, 0px) * 2.55);
             transform: translate3d(
-                calc(var(--dock-x, 0px) - var(--dock-width, 0px) * var(--dock-spread, 0) / 2),
-                calc(var(--dock-y, 0px) - var(--dock-lift, 0px) * 2.1),
+                calc(var(--dock-x, 0px) - var(--dock-width, 0) * var(--dock-spread, 0) * 0.5px),
+                calc(var(--dock-y, 0px) - var(--dock-lift, 0) * 2.1px),
                 0
             );
-            background-color: rgba(255, 69, 79, 0.38);
-            border-radius: 9999px;
+            opacity: 0.38;
             pointer-events: none;
-            will-change: transform, width, height;
+            transition: --dock-x 700ms var(--dock-spring), --dock-width 700ms var(--dock-spring),
+                        --dock-lift 700ms var(--dock-spring), --dock-spread 700ms var(--dock-spring);
+        }
+
+        .dock-pill-indicator::before,
+        .dock-pill-indicator::after,
+        .dock-pill-indicator > span {
+            content: '';
+            position: absolute;
+            inset: 0 auto auto 0;
+            width: 64px;
+            height: 64px;
+            background-color: #ff454f;
+            transform-origin: top left;
+        }
+
+        .dock-pill-indicator::before,
+        .dock-pill-indicator::after {
+            border-radius: 50%;
+            transform: translateX(var(--pill-end, 0px)) scale(calc(var(--pill-cap) / 64), calc(var(--pill-height) / 64));
+        }
+
+        .dock-pill-indicator::after { --pill-end: calc((var(--pill-width) - var(--pill-cap)) * 1px); }
+
+        .dock-pill-indicator > span {
+            transform: translateX(calc(var(--pill-cap) * 0.5px))
+                       scale(calc((var(--pill-width) - var(--pill-cap)) / 64), calc(var(--pill-height) / 64));
         }
 
         .dock-nav-item {
@@ -613,8 +651,8 @@
 
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto !important; }
-            #dock-nav.is-pressed { --dock-lift: 0px; --dock-spread: 0 !important; }
-            #dock-nav, #dock-nav.is-pressed, #dock-nav.is-dragging,
+            #dock-nav.is-pressed .dock-pill-indicator { --dock-lift: 0; --dock-spread: 0 !important; }
+            #dock-nav .dock-pill-indicator,
             .dock-nav-item { transition: none; }
         }
     </style>
@@ -653,8 +691,8 @@
     </dialog>
 
     <div class="dock-container fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[96vw]">
-        <nav id="dock-nav" class="relative flex items-center gap-0.5 sm:gap-1 p-1.5 rounded-full backdrop-blur-2xl border" aria-label="Навигация">
-            <div id="dock-pill" class="dock-pill-indicator" aria-hidden="true"></div>
+        <nav id="dock-nav" class="relative flex items-center gap-0.5 sm:gap-1 p-1.5 rounded-full border" aria-label="Навигация">
+            <div id="dock-pill" class="dock-pill-indicator" aria-hidden="true"><span></span></div>
             <a href="#hero" class="dock-nav-item" data-section="hero" aria-current="location" draggable="false">
                 <i class="fa-solid fa-house text-base mb-1" aria-hidden="true"></i>
                 <span class="text-[9px] sm:text-[10px] font-semibold tracking-tight">Home</span>
@@ -764,24 +802,34 @@
     <script>
         const cursor = document.getElementById('cursor');
         const cursorTrail = document.getElementById('cursorTrail');
+        const coarsePointer = window.matchMedia('(pointer: coarse)');
         let mouseX = 0, mouseY = 0;
         let trailX = 0, trailY = 0;
+        let trailFrame = 0;
 
         document.addEventListener('mousemove', (e) => {
+            if (coarsePointer.matches) return;
             mouseX = e.clientX;
             mouseY = e.clientY;
             cursor.style.left = mouseX + 'px';
             cursor.style.top = mouseY + 'px';
+            if (!trailFrame) trailFrame = requestAnimationFrame(animateTrail);
         });
 
         function animateTrail() {
+            trailFrame = 0;
+            if (coarsePointer.matches) return;
             trailX += (mouseX - trailX) * 0.15;
             trailY += (mouseY - trailY) * 0.15;
+            const settled = Math.abs(mouseX - trailX) < 0.1 && Math.abs(mouseY - trailY) < 0.1;
+            if (settled) {
+                trailX = mouseX;
+                trailY = mouseY;
+            }
             cursorTrail.style.left = trailX + 'px';
             cursorTrail.style.top = trailY + 'px';
-            requestAnimationFrame(animateTrail);
+            if (!settled) trailFrame = requestAnimationFrame(animateTrail);
         }
-        animateTrail();
 
         document.querySelectorAll('a, button, .platform-card, .social-link, .dock-nav-item').forEach(el => {
             el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
@@ -805,6 +853,7 @@
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
                     entry.target.classList.add('active');
+                    revealObserver.unobserve(entry.target);
                 }
             });
         }, revealOptions);
@@ -814,6 +863,7 @@
         const staggerObserver = new IntersectionObserver((entries) => {
             entries.forEach((entry, index) => {
                 if (entry.isIntersecting) {
+                    staggerObserver.unobserve(entry.target);
                     setTimeout(() => {
                         entry.target.classList.add('visible');
                     }, index * 100);
@@ -848,7 +898,9 @@
                 && headerMenuLinks.some(link => link.hash === hash);
             if (showSingleSection) document.body.dataset.mobileSection = hash.slice(1);
             else delete document.body.dataset.mobileSection;
+            dockSectionBounds = null;
             syncDockToScroll();
+            queueScrollUpdate();
         }
 
         function finishClosingHeaderMenu() {
@@ -905,24 +957,9 @@
         window.addEventListener('popstate', syncMobileSection);
         window.addEventListener('hashchange', syncMobileSection);
 
-        window.addEventListener('scroll', () => {
-            const currentScroll = window.scrollY;
-            const scrollRange = document.documentElement.scrollHeight - window.innerHeight;
-            const progress = scrollRange > 0 ? (currentScroll / scrollRange) * 100 : 0;
-            document.getElementById('scrollProgress').style.width = progress + '%';
-
-            if (currentScroll > 100) {
-                header.classList.add('py-3');
-                header.classList.remove('py-4');
-                header.style.background = 'rgba(9, 4, 6, 0.8)';
-            } else {
-                header.classList.add('py-4');
-                header.classList.remove('py-3');
-                header.style.background = '';
-            }
-        });
-
+        const scrollProgress = document.getElementById('scrollProgress');
         const dockNav = document.getElementById('dock-nav');
+        const dockPill = document.getElementById('dock-pill');
         const dockItems = Array.from(dockNav.querySelectorAll('.dock-nav-item'));
         const dockSections = dockItems.filter(item => item.dataset.section).map(item => ({
             item,
@@ -933,20 +970,38 @@
         let dockPress = null;
         let suppressDockClick = false;
         let returningHome = false;
+        let dockSectionBounds = null;
+        let scrollFrame = 0;
+        let headerCompact = false;
 
-        function dockItemCenter(item, navLeft) {
-            const { left, width } = item.getBoundingClientRect();
-            return left - navLeft + width / 2;
+        function queueScrollUpdate() {
+            if (scrollFrame) return;
+            scrollFrame = requestAnimationFrame(() => {
+                scrollFrame = 0;
+                const y = window.scrollY;
+                const height = window.innerHeight;
+                const scrollRange = document.documentElement.scrollHeight - height;
+                const progress = scrollRange > 0 ? Math.max(0, Math.min(1, y / scrollRange)) : 0;
+                syncDockToScroll(y, height, scrollRange);
+                scrollProgress.style.transform = `scaleX(${progress})`;
+
+                const compact = y > 100;
+                if (compact !== headerCompact) {
+                    headerCompact = compact;
+                    header.classList.toggle('py-3', compact);
+                    header.classList.toggle('py-4', !compact);
+                    header.style.background = compact ? 'rgba(9, 4, 6, 0.8)' : '';
+                }
+            });
         }
 
-        function positionDockPill(item, center) {
+        function positionDockPill(item) {
             const navRect = dockNav.getBoundingClientRect();
             const itemRect = item.getBoundingClientRect();
-            const x = center === undefined ? itemRect.left - navRect.left : center - itemRect.width / 2;
-            dockNav.style.setProperty('--dock-x', `${x}px`);
-            dockNav.style.setProperty('--dock-y', `${itemRect.top - navRect.top}px`);
-            dockNav.style.setProperty('--dock-width', `${itemRect.width}px`);
-            dockNav.style.setProperty('--dock-height', `${itemRect.height}px`);
+            dockPill.style.setProperty('--dock-x', `${itemRect.left - navRect.left}px`);
+            dockPill.style.setProperty('--dock-y', `${itemRect.top - navRect.top}px`);
+            dockPill.style.setProperty('--dock-width', itemRect.width);
+            dockPill.style.setProperty('--dock-height', itemRect.height);
         }
 
         function selectDockItem(item) {
@@ -958,7 +1013,7 @@
             if (!dockPress) positionDockPill(item);
         }
 
-        function syncDockToScroll() {
+        function syncDockToScroll(y = window.scrollY, height = window.innerHeight, scrollRange = document.documentElement.scrollHeight - height) {
             const singleSection = document.body.dataset.mobileSection;
             if (singleSection) {
                 selectDockItem(dockItems[0]);
@@ -966,16 +1021,16 @@
             }
             if (dockScrollTimer) return;
 
-            const scrollY = window.scrollY;
-            if (scrollY <= 0) {
+            if (y <= 0) {
                 selectDockItem(dockItems[0]);
                 return;
             }
-            const middle = scrollY + window.innerHeight / 2;
-            const atBottom = scrollY + window.innerHeight >= document.documentElement.scrollHeight - 25;
-            const match = atBottom ? dockSections.at(-1) : dockSections.find(({ section }) => (
-                middle >= section.offsetTop && middle < section.offsetTop + section.offsetHeight
-            ));
+            dockSectionBounds ??= dockSections.map(({ item, section }) => ({
+                item, top: section.offsetTop, bottom: section.offsetTop + section.offsetHeight
+            }));
+            const middle = y + height / 2;
+            const atBottom = y >= scrollRange - 25;
+            const match = atBottom ? dockSectionBounds.at(-1) : dockSectionBounds.find(({ top, bottom }) => middle >= top && middle < bottom);
             selectDockItem(match?.item);
         }
 
@@ -1040,10 +1095,18 @@
             }
         }
 
-        window.addEventListener('scroll', syncDockToScroll, { passive: true });
+        window.addEventListener('scroll', queueScrollUpdate, { passive: true });
         document.addEventListener('scrollend', releaseDockScroll);
+        function invalidateScrollLayout() {
+            dockSectionBounds = null;
+            queueScrollUpdate();
+        }
+        window.addEventListener('resize', invalidateScrollLayout);
+        const scrollResizeObserver = new ResizeObserver(invalidateScrollLayout);
+        scrollResizeObserver.observe(document.body);
+        dockSections.forEach(({ section }) => scrollResizeObserver.observe(section));
         const dockResizeObserver = new ResizeObserver(() => {
-            if (!dockPress) positionDockPill(currentDockItem);
+            if (!dockPress && !dockNav.classList.contains('is-expanding')) positionDockPill(currentDockItem);
         });
         dockResizeObserver.observe(dockNav);
         dockItems.forEach(item => dockResizeObserver.observe(item));
@@ -1056,16 +1119,24 @@
             if (!item || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
             const navLeft = dockNav.getBoundingClientRect().left;
-            const offset = event.clientX - navLeft - dockItemCenter(item, navLeft);
+            const bounds = dockItems.map(button => {
+                const { left, right, width } = button.getBoundingClientRect();
+                return { item: button, center: left - navLeft + width / 2, right, width };
+            });
+            const origin = bounds[dockItems.indexOf(item)];
             dockPress = {
                 pointerId: event.pointerId,
                 item,
-                origin: item,
+                bounds,
+                navLeft,
+                originWidth: origin.width,
                 startX: event.clientX,
-                offset,
+                offset: event.clientX - navLeft - origin.center,
                 dragged: false,
                 previousX: event.clientX,
                 previousTime: event.timeStamp,
+                speed: 0,
+                frame: 0,
                 shapeTimer: 0
             };
             item.classList.add('is-preview');
@@ -1083,48 +1154,55 @@
                 dockNav.classList.add('is-dragging');
             }
 
-            const navLeft = dockNav.getBoundingClientRect().left;
-            const pointerCenter = event.clientX - navLeft - dockPress.offset;
-            const firstCenter = dockItemCenter(dockItems[0], navLeft);
-            const lastCenter = dockItemCenter(dockItems.at(-1), navLeft);
-            const limit = Math.max(firstCenter, Math.min(lastCenter, pointerCenter));
+            const travel = event.clientX - dockPress.previousX;
+            const time = Math.max(12, event.timeStamp - dockPress.previousTime);
+            dockPress.speed = Math.min(1, Math.abs(travel) / time);
+            dockPress.previousX = event.clientX;
+            dockPress.previousTime = event.timeStamp;
+            if (!dockPress.frame) dockPress.frame = requestAnimationFrame(updateDockDrag);
+        });
+
+        function updateDockDrag() {
+            dockPress.frame = 0;
+            const { bounds, navLeft, offset, originWidth, previousX, speed } = dockPress;
+            const first = bounds[0];
+            const last = bounds.at(-1);
+            const pointerCenter = previousX - navLeft - offset;
+            const limit = Math.max(first.center, Math.min(last.center, pointerCenter));
             const overshoot = pointerCenter - limit;
             const center = limit + overshoot / (2 + Math.abs(overshoot) / 6);
-            const item = dockItems.find(candidate => event.clientX < candidate.getBoundingClientRect().right) ?? dockItems.at(-1);
+            const { item } = bounds.find(button => previousX < button.right) ?? last;
 
             if (item !== dockPress.item) {
                 dockPress.item.classList.remove('is-preview');
                 item.classList.add('is-preview');
                 dockPress.item = item;
             }
-            const travel = event.clientX - dockPress.previousX;
-            const time = Math.max(12, event.timeStamp - dockPress.previousTime);
-            const speed = Math.min(1, Math.abs(travel) / time);
-            dockPress.previousX = event.clientX;
-            dockPress.previousTime = event.timeStamp;
-            dockNav.style.setProperty('--dock-spread', (0.2 + speed * 0.15).toFixed(3));
+            dockPill.style.setProperty('--dock-x', `${center - originWidth / 2}px`);
+            dockPill.style.setProperty('--dock-spread', (0.2 + speed * 0.15).toFixed(3));
             clearTimeout(dockPress.shapeTimer);
-            dockPress.shapeTimer = setTimeout(() => dockNav.style.removeProperty('--dock-spread'), 110);
-            positionDockPill(dockPress.origin, center);
-        });
+            dockPress.shapeTimer = setTimeout(() => dockPill.style.removeProperty('--dock-spread'), 110);
+        }
 
         function finishDockPress(event) {
             if (dockPress?.pointerId !== event.pointerId) return;
 
-            const { item, dragged } = dockPress;
+            const { item, dragged, frame, bounds, previousX } = dockPress;
             const { top, bottom } = dockNav.getBoundingClientRect();
             const releasedOverDock = event.type === 'pointerup' && event.clientY >= top - 20 && event.clientY <= bottom + 20;
+            const selectedItem = frame ? (bounds.find(button => previousX < button.right) ?? bounds.at(-1)).item : item;
 
+            cancelAnimationFrame(frame);
             clearTimeout(dockPress.shapeTimer);
-            dockNav.style.removeProperty('--dock-spread');
+            dockPill.style.removeProperty('--dock-spread');
             dockPress = null;
             suppressDockClick = !releasedOverDock || dragged;
             item.classList.remove('is-preview');
             dockNav.classList.remove('is-pressed', 'is-dragging');
 
-            if (releasedOverDock && dragged && item.dataset.section) {
-                item.focus({ preventScroll: true });
-                item.click();
+            if (releasedOverDock && dragged && selectedItem.dataset.section) {
+                selectedItem.focus({ preventScroll: true });
+                selectedItem.click();
             }
             positionDockPill(currentDockItem);
         }
