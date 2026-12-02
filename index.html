@@ -339,42 +339,6 @@
         .hover-vk:hover { color: #0077FF; text-shadow: 0 0 20px rgba(0, 119, 255, 0.5); }
         .hover-vk:hover::after { background: #0077FF; }
 
-        .dock-nav-item {
-            position: relative;
-            z-index: 10;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 6px 14px;
-            border-radius: 9999px;
-            color: #8E8E93;
-            transition: color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-            user-select: none;
-            min-width: 56px;
-        }
-        .dock-nav-item:hover {
-            color: #FFFFFF;
-        }
-        .dock-nav-item.active {
-            color: #FFFFFF;
-        }
-        .dock-nav-item.active i, .dock-nav-item.active span {
-            color: #FFFFFF;
-        }
-
-        .dock-pill-indicator {
-            position: absolute;
-            top: 0;
-            left: 0;
-            z-index: 1;
-            background-color: rgba(255, 255, 255, 0.18);
-            border-radius: 9999px;
-            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), width 0.4s cubic-bezier(0.22, 1, 0.36, 1), height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-            pointer-events: none;
-            will-change: transform, width, height;
-        }
-
         .cursor {
             position: fixed;
             width: 12px;
@@ -411,53 +375,248 @@
             .cursor, .cursor-trail { display: none; }
             html, body, *, *::before, *::after { cursor: auto !important; }
         }
-        .liquid-dock {
-        background: #1b0d1466;
-        border: 1px solid #fff8;
-        box-shadow: inset 0 1px 1px #fffd, inset 0 -1px 1px #ffdbe366, inset 0 -4px 8px #10050980, 0 8px 28px #0009;
-    }
-    .liquid-dock::before {
-        content: "";
-        position: absolute;
-        inset: 1px;
-        border-radius: inherit;
-        pointer-events: none;
-        background: linear-gradient(166deg, #fff1, transparent 37%, #ffbdcf16 100%);
-        z-index: 2;
-    }
-    .dock-lens {
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        pointer-events: none;
-        -webkit-backdrop-filter: blur(9px) saturate(155%);
-        backdrop-filter: blur(9px) saturate(155%);
-    }
-    @supports (backdrop-filter: url("#dock-refraction")) {
-        .liquid-dock::after {
-            content: "";
+
+        .header-menu-toggle {
             position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            pointer-events: none;
-            padding: 7px;
-            backdrop-filter: url("#dock-refraction") saturate(170%);
-            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-            mask-composite: exclude;
+            top: 50%;
+            right: 1.5rem;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            display: none;
+            place-content: center;
+            gap: 5px;
+            border: 0;
+            background: transparent;
+            color: #ff7869;
         }
-    }
-    .liquid-dock .dock-pill-indicator {
-        background: linear-gradient(165deg, #ffe9ec45, #ff4c5d28);
-        box-shadow: inset 0 1px 2px #fff8, inset 0 -1px 3px #fff4, 0 3px 10px #0003;
-    }
-    .liquid-dock .dock-nav-item { min-height: 44px; color: #e0d6da; }
-    .liquid-dock .dock-nav-item { padding-inline: 10px; min-width: 50px; }
-    .liquid-dock .dock-nav-item.active { color: white; }
-    @media (max-width: 380px) { .liquid-dock .dock-nav-item { padding-inline: 7px; min-width: 45px; } }
-    @media (prefers-reduced-motion: reduce) {
-        html { scroll-behavior: auto !important; }
-        .liquid-dock .dock-pill-indicator { transition: none; }
-    }
+
+        .header-menu-toggle span {
+            width: 24px;
+            height: 2px;
+            border-radius: 2px;
+            background: currentColor;
+        }
+
+        .header-menu-toggle span:nth-child(2) { width: 17px; justify-self: end; }
+        .header-menu-toggle span:nth-child(3) { width: 21px; justify-self: end; }
+
+        .header-menu {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            max-height: none;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: #fff3f4;
+        }
+
+        .header-menu[open] { display: grid; place-items: center; }
+        .header-menu::backdrop {
+            background: rgba(9, 4, 6, 0.56);
+            -webkit-backdrop-filter: blur(15px);
+            backdrop-filter: blur(15px);
+            animation: header-menu-blur 640ms ease-in-out both;
+        }
+
+        @keyframes header-menu-blur {
+            from { opacity: 0; backdrop-filter: blur(0); }
+            to { opacity: 1; backdrop-filter: blur(15px); }
+        }
+
+        .header-menu nav { display: grid; gap: clamp(8px, 3vh, 24px); text-align: center; }
+        .header-menu a {
+            display: block;
+            padding: 8px 20px;
+            font-size: clamp(2.25rem, 11vw, 4rem);
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .header-menu[open] a { animation: header-menu-enter 620ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both; }
+        .header-menu[open] a:nth-child(2) { animation-delay: 220ms; }
+        .header-menu[open] a:nth-child(3) { animation-delay: 340ms; }
+        @keyframes header-menu-enter {
+            from { opacity: 0; transform: translateY(-18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header-menu-close {
+            position: absolute;
+            top: max(10px, env(safe-area-inset-top));
+            right: 1.5rem;
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+            color: #ff7869;
+        }
+
+        .header-menu-close::before, .header-menu-close::after {
+            content: '';
+            grid-area: 1 / 1;
+            width: 24px;
+            height: 2px;
+            border-radius: 2px;
+            background: currentColor;
+            transform: rotate(45deg);
+        }
+
+        .header-menu-close::after { transform: rotate(-45deg); }
+        .header-menu.is-closing::backdrop { animation: header-menu-clear 800ms ease-in-out both; }
+        .header-menu.is-closing nav, .header-menu.is-closing .header-menu-close {
+            opacity: 0;
+            transition: opacity 240ms ease;
+        }
+
+        @keyframes header-menu-clear {
+            from { opacity: 1; backdrop-filter: blur(15px); }
+            to { opacity: 0; backdrop-filter: blur(0); }
+        }
+
+        .header-menu a:hover { color: #ff7869; }
+        .header-menu-toggle:focus-visible, .header-menu-close:focus-visible, .header-menu a:focus-visible {
+            outline: 2px solid #ff7869;
+            outline-offset: -2px;
+        }
+
+        @media (max-width: 767px) {
+            html { scrollbar-gutter: auto; }
+            #header > div { justify-content: center; }
+            .header-menu-toggle { display: grid; }
+            body.header-menu-open { overflow: hidden; }
+            .dock-container { transition: translate 800ms cubic-bezier(0.35, 0, 0.35, 1), opacity 720ms ease; }
+            .header-menu-open:not(.header-menu-closing) .dock-container {
+                translate: 0 calc(100% + 32px);
+                opacity: 0;
+            }
+            body[data-mobile-section] { padding-bottom: 0; }
+            body[data-mobile-section] > section.reveal {
+                display: grid;
+                align-content: center;
+                min-height: 100svh;
+                padding-block: 84px;
+                opacity: 1;
+                transform: none;
+            }
+            body[data-mobile-section] > section.reveal > div { width: 100%; }
+            body[data-mobile-section] > footer,
+            body[data-mobile-section="music"] > section:not(#music),
+            body[data-mobile-section="socials"] > section:not(#socials),
+            body[data-mobile-section="contact"] > section:not(#contact) { display: none; }
+            body[data-mobile-section] #dock-nav .dock-nav-item:not([data-section="hero"]) { display: none; }
+            #dock-nav.is-expanding { overflow: clip; pointer-events: none; }
+            #dock-nav.is-expanding .dock-nav-item { flex: 0 0 var(--dock-expand-width); }
+        }
+
+        @media (min-width: 768px) {
+            html.monochrome { filter: grayscale(1); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .header-menu[open] a, .header-menu::backdrop, .header-menu.is-closing::backdrop { animation: none; }
+            .dock-container, .header-menu.is-closing nav, .header-menu.is-closing .header-menu-close { transition: none; }
+        }
+
+        @property --dock-x {
+            syntax: '<length>';
+            inherits: true;
+            initial-value: 0px;
+        }
+
+        @property --dock-width {
+            syntax: '<length>';
+            inherits: true;
+            initial-value: 0px;
+        }
+
+        @property --dock-lift {
+            syntax: '<length>';
+            inherits: true;
+            initial-value: 0px;
+        }
+
+        @property --dock-spread {
+            syntax: '<number>';
+            inherits: true;
+            initial-value: 0;
+        }
+
+        #dock-nav {
+            --dock-spring: cubic-bezier(0.21, 1.2, 0.34, 1);
+            --dock-muted: #e2a8ad;
+            background-color: rgba(42, 13, 19, 0.88);
+            border-color: rgba(255, 69, 79, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 22px rgba(255, 69, 79, 0.12);
+            touch-action: pan-y pinch-zoom;
+            -webkit-tap-highlight-color: transparent;
+            transition: --dock-x 700ms var(--dock-spring), --dock-width 700ms var(--dock-spring),
+                        --dock-lift 700ms var(--dock-spring), --dock-spread 700ms var(--dock-spring);
+        }
+
+        @supports (transition-timing-function: linear(0, 1.1, 1)) {
+            #dock-nav {
+                --dock-spring: linear(0, 0.512, 0.894, 1.078, 1.116, 1.084, 1.039, 1.007,
+                                      0.992, 0.99, 0.993, 0.997, 1, 1.001, 1);
+            }
+        }
+
+        #dock-nav.is-pressed {
+            --dock-lift: 5px;
+            --dock-spread: 0.2;
+            transition: --dock-x 300ms ease-out, --dock-width 300ms ease-out,
+                        --dock-lift 300ms ease-out, --dock-spread 300ms ease-out;
+        }
+
+        #dock-nav.is-dragging { transition-duration: 55ms, 125ms, 235ms, 140ms; }
+
+        .dock-pill-indicator {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            width: calc(var(--dock-width, 0px) * (1 + var(--dock-spread, 0)));
+            height: calc(var(--dock-height, 0px) + var(--dock-lift, 0px) * 2.55);
+            transform: translate3d(
+                calc(var(--dock-x, 0px) - var(--dock-width, 0px) * var(--dock-spread, 0) / 2),
+                calc(var(--dock-y, 0px) - var(--dock-lift, 0px) * 2.1),
+                0
+            );
+            background-color: rgba(255, 69, 79, 0.38);
+            border-radius: 9999px;
+            pointer-events: none;
+            will-change: transform, width, height;
+        }
+
+        .dock-nav-item {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            color: var(--dock-muted);
+            transition: color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            user-select: none;
+            min-width: 56px;
+        }
+
+        .dock-nav-item:is(:hover, [aria-current], .is-preview) { color: #FFFFFF; }
+        #dock-nav.is-pressed .dock-nav-item[aria-current]:not(.is-preview) { color: var(--dock-muted); }
+        .dock-nav-item:focus-visible { outline: 2px solid #FFFFFF; outline-offset: -2px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto !important; }
+            #dock-nav.is-pressed { --dock-lift: 0px; --dock-spread: 0 !important; }
+            #dock-nav, #dock-nav.is-pressed, #dock-nav.is-dragging,
+            .dock-nav-item { transition: none; }
+        }
     </style>
 </head>
 <body class="font-sans antialiased selection:bg-neonRed selection:text-white pb-24">
@@ -477,36 +636,43 @@
                 nvrn
             </a>
         </div>
+        <button type="button" class="header-menu-toggle" id="header-menu-toggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="header-menu" aria-haspopup="dialog">
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
+        </button>
     </header>
 
-    <svg class="absolute pointer-events-none" width="0" height="0" aria-hidden="true">
-        <filter id="dock-refraction" color-interpolation-filters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency=".016 .037" numOctaves="1" seed="8" result="displacement"/>
-            <feDisplacementMap in="SourceGraphic" in2="displacement" scale="17" xChannelSelector="R" yChannelSelector="G"/>
-        </filter>
-    </svg>
-    <div class="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-50 max-w-[96vw]">
-        <nav id="dock-nav" class="liquid-dock relative flex items-center gap-0.5 sm:gap-1 p-1.5 rounded-full" aria-label="Навигация">
-            <span class="dock-lens" aria-hidden="true"></span>
+    <dialog class="header-menu" id="header-menu" aria-label="Меню сайта">
+        <button type="button" class="header-menu-close" aria-label="Закрыть меню" autofocus></button>
+        <nav aria-label="Разделы сайта">
+            <a href="#music">Music</a>
+            <a href="#socials">Social</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </dialog>
+
+    <div class="dock-container fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[96vw]">
+        <nav id="dock-nav" class="relative flex items-center gap-0.5 sm:gap-1 p-1.5 rounded-full backdrop-blur-2xl border" aria-label="Навигация">
             <div id="dock-pill" class="dock-pill-indicator" aria-hidden="true"></div>
-            <a href="#hero" class="dock-nav-item active" data-section="hero">
-                <i class="fa-solid fa-house text-base mb-1"></i>
+            <a href="#hero" class="dock-nav-item" data-section="hero" aria-current="location" draggable="false">
+                <i class="fa-solid fa-house text-base mb-1" aria-hidden="true"></i>
                 <span class="text-[9px] sm:text-[10px] font-semibold tracking-tight">Home</span>
             </a>
-            <a href="#music" class="dock-nav-item" data-section="music">
-                <i class="fa-solid fa-music text-base mb-1"></i>
+            <a href="#music" class="dock-nav-item" data-section="music" draggable="false">
+                <i class="fa-solid fa-music text-base mb-1" aria-hidden="true"></i>
                 <span class="text-[9px] sm:text-[10px] font-semibold tracking-tight">Music</span>
             </a>
-            <a href="https://ccсылка" target="_blank" rel="noopener noreferrer" class="dock-nav-item" data-external="true">
-                <i class="fa-solid fa-compact-disc text-base mb-1"></i>
+            <a href="https://psixomaniya.space/followyou" target="_blank" rel="noopener noreferrer" class="dock-nav-item" data-external="true" draggable="false">
+                <i class="fa-solid fa-compact-disc text-base mb-1" aria-hidden="true"></i>
                 <span class="text-[9px] sm:text-[10px] font-semibold tracking-tight whitespace-nowrap">New Release</span>
             </a>
-            <a href="#socials" class="dock-nav-item" data-section="socials">
-                <i class="fa-solid fa-share-nodes text-base mb-1"></i>
+            <a href="#socials" class="dock-nav-item" data-section="socials" draggable="false">
+                <i class="fa-solid fa-share-nodes text-base mb-1" aria-hidden="true"></i>
                 <span class="text-[9px] sm:text-[10px] font-semibold tracking-tight">Social</span>
             </a>
-            <a href="#contact" class="dock-nav-item" data-section="contact">
-                <i class="fa-solid fa-envelope text-base mb-1"></i>
+            <a href="#contact" class="dock-nav-item" data-section="contact" draggable="false">
+                <i class="fa-solid fa-envelope text-base mb-1" aria-hidden="true"></i>
                 <span class="text-[9px] sm:text-[10px] font-semibold tracking-tight">Contact</span>
             </a>
         </nav>
@@ -625,7 +791,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => {
                 document.body.classList.add('loaded');
-                updatePillPosition();
+                syncDockToScroll();
             }, 100);
         });
 
@@ -668,10 +834,81 @@
         });
 
         const header = document.getElementById('header');
+        const headerMenuToggle = document.getElementById('header-menu-toggle');
+        const headerMenu = document.getElementById('header-menu');
+
+        const mobileMenuQuery = window.matchMedia('(max-width: 767px)');
+        const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const headerMenuLinks = Array.from(headerMenu.querySelectorAll('a'));
+        let headerMenuCloseTimer;
+
+        function syncMobileSection() {
+            const hash = location.hash;
+            const showSingleSection = mobileMenuQuery.matches && history.state?.mobileSection === hash
+                && headerMenuLinks.some(link => link.hash === hash);
+            if (showSingleSection) document.body.dataset.mobileSection = hash.slice(1);
+            else delete document.body.dataset.mobileSection;
+            syncDockToScroll();
+        }
+
+        function finishClosingHeaderMenu() {
+            clearTimeout(headerMenuCloseTimer);
+            headerMenu.classList.remove('is-closing');
+            document.body.classList.remove('header-menu-open', 'header-menu-closing');
+            headerMenuToggle.setAttribute('aria-expanded', 'false');
+            headerMenu.close();
+        }
+
+        function closeHeaderMenu(immediate = false) {
+            if (!headerMenu.open) return;
+            if (immediate || reducedMotionQuery.matches) {
+                finishClosingHeaderMenu();
+            } else if (!headerMenu.classList.contains('is-closing')) {
+                headerMenu.classList.add('is-closing');
+                document.body.classList.add('header-menu-closing');
+                headerMenuCloseTimer = setTimeout(finishClosingHeaderMenu, 800);
+            }
+        }
+
+        headerMenuToggle.addEventListener('click', () => {
+            if (!mobileMenuQuery.matches || headerMenu.open) return;
+            headerMenu.showModal();
+            document.body.classList.add('header-menu-open');
+            headerMenuToggle.setAttribute('aria-expanded', 'true');
+        });
+        headerMenu.addEventListener('click', event => {
+            if (headerMenu.classList.contains('is-closing')) {
+                event.preventDefault();
+                return;
+            }
+            const link = event.target.closest('a');
+            if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+                event.preventDefault();
+                if (history.state?.mobileSection !== link.hash || location.hash !== link.hash) {
+                    history.pushState({ mobileSection: link.hash }, '', link.hash);
+                }
+                syncMobileSection();
+                window.scrollTo({ top: 0, behavior: 'instant' });
+                closeHeaderMenu();
+            } else if (event.target === headerMenu || event.target.closest('.header-menu-close')) {
+                closeHeaderMenu();
+            }
+        });
+        headerMenu.addEventListener('cancel', event => {
+            event.preventDefault();
+            closeHeaderMenu();
+        });
+        mobileMenuQuery.addEventListener('change', event => {
+            if (!event.matches) closeHeaderMenu(true);
+            syncMobileSection();
+        });
+        window.addEventListener('popstate', syncMobileSection);
+        window.addEventListener('hashchange', syncMobileSection);
 
         window.addEventListener('scroll', () => {
             const currentScroll = window.scrollY;
-            const progress = (currentScroll / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+            const scrollRange = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = scrollRange > 0 ? (currentScroll / scrollRange) * 100 : 0;
             document.getElementById('scrollProgress').style.width = progress + '%';
 
             if (currentScroll > 100) {
@@ -686,80 +923,267 @@
         });
 
         const dockNav = document.getElementById('dock-nav');
-        const dockPill = document.getElementById('dock-pill');
-        const dockItems = document.querySelectorAll('.dock-nav-item');
-        const sections = document.querySelectorAll('section[id]');
-        let isManualClick = false;
-        let clickTimer = null;
+        const dockItems = Array.from(dockNav.querySelectorAll('.dock-nav-item'));
+        const dockSections = dockItems.filter(item => item.dataset.section).map(item => ({
+            item,
+            section: document.getElementById(item.dataset.section)
+        }));
+        let currentDockItem = dockNav.querySelector('[aria-current]');
+        let dockScrollTimer = 0;
+        let dockPress = null;
+        let suppressDockClick = false;
+        let returningHome = false;
 
-        function updatePillPosition() {
-            const activeItem = document.querySelector('.dock-nav-item.active');
-            if (!activeItem || !dockPill || !dockNav) return;
+        function dockItemCenter(item, navLeft) {
+            const { left, width } = item.getBoundingClientRect();
+            return left - navLeft + width / 2;
+        }
 
+        function positionDockPill(item, center) {
             const navRect = dockNav.getBoundingClientRect();
-            const itemRect = activeItem.getBoundingClientRect();
-
-            const x = itemRect.left - navRect.left;
-            const y = itemRect.top - navRect.top;
-
-            dockPill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-            dockPill.style.width = `${itemRect.width}px`;
-            dockPill.style.height = `${itemRect.height}px`;
+            const itemRect = item.getBoundingClientRect();
+            const x = center === undefined ? itemRect.left - navRect.left : center - itemRect.width / 2;
+            dockNav.style.setProperty('--dock-x', `${x}px`);
+            dockNav.style.setProperty('--dock-y', `${itemRect.top - navRect.top}px`);
+            dockNav.style.setProperty('--dock-width', `${itemRect.width}px`);
+            dockNav.style.setProperty('--dock-height', `${itemRect.height}px`);
         }
 
-        function setActiveDockItem() {
-            if (isManualClick) return;
+        function selectDockItem(item) {
+            if (!item || item === currentDockItem) return;
 
-            const scrollY = window.pageYOffset;
-            const scrollPosition = scrollY + (window.innerHeight / 2);
-            const isAtBottom = (window.innerHeight + scrollY) >= (document.documentElement.scrollHeight - 25);
+            currentDockItem.removeAttribute('aria-current');
+            item.setAttribute('aria-current', 'location');
+            currentDockItem = item;
+            if (!dockPress) positionDockPill(item);
+        }
 
-            let currentSectionId = '';
-
-            if (isAtBottom) {
-                currentSectionId = 'contact';
-            } else {
-                sections.forEach(section => {
-                    const top = section.offsetTop;
-                    const height = section.offsetHeight;
-                    if (scrollPosition >= top && scrollPosition < top + height) {
-                        currentSectionId = section.getAttribute('id');
-                    }
-                });
+        function syncDockToScroll() {
+            const singleSection = document.body.dataset.mobileSection;
+            if (singleSection) {
+                selectDockItem(dockItems[0]);
+                return;
             }
+            if (dockScrollTimer) return;
 
-            if (currentSectionId) {
-                dockItems.forEach(item => {
-                    if (!item.hasAttribute('data-external')) {
-                        if (item.getAttribute('data-section') === currentSectionId) {
-                            item.classList.add('active');
-                        } else {
-                            item.classList.remove('active');
-                        }
-                    }
+            const scrollY = window.scrollY;
+            if (scrollY <= 0) {
+                selectDockItem(dockItems[0]);
+                return;
+            }
+            const middle = scrollY + window.innerHeight / 2;
+            const atBottom = scrollY + window.innerHeight >= document.documentElement.scrollHeight - 25;
+            const match = atBottom ? dockSections.at(-1) : dockSections.find(({ section }) => (
+                middle >= section.offsetTop && middle < section.offsetTop + section.offsetHeight
+            ));
+            selectDockItem(match?.item);
+        }
+
+        function releaseDockScroll() {
+            clearTimeout(dockScrollTimer);
+            dockScrollTimer = 0;
+        }
+
+        async function returnToMobileHome(item) {
+            if (returningHome) return;
+            returningHome = true;
+            try {
+                const sectionId = document.body.dataset.mobileSection;
+                const animate = !reducedMotionQuery.matches;
+                if (animate) {
+                    await document.getElementById(sectionId).firstElementChild.animate(
+                        [{ opacity: 1 }, { opacity: 0 }],
+                        { duration: 150, easing: 'ease-out' }
+                    ).finished;
+                }
+
+                if (!mobileMenuQuery.matches || document.body.dataset.mobileSection !== sectionId) return;
+
+                const compactWidth = dockNav.getBoundingClientRect().width;
+                history.pushState(null, '', item.hash);
+                releaseDockScroll();
+                syncMobileSection();
+                window.scrollTo({ top: 0, behavior: 'instant' });
+                selectDockItem(item);
+                positionDockPill(item);
+                if (!animate) return;
+
+                const expandedWidth = dockNav.getBoundingClientRect().width;
+                const easing = 'cubic-bezier(0.35, 0, 0.25, 1)';
+                dockItems.forEach(button => {
+                    button.style.setProperty('--dock-expand-width', `${button.getBoundingClientRect().width}px`);
                 });
-                updatePillPosition();
+                dockNav.classList.add('is-expanding');
+                const expansion = dockNav.animate(
+                    [{ width: `${compactWidth}px` }, { width: `${expandedWidth}px` }],
+                    { duration: 650, easing, fill: 'both' }
+                );
+                document.querySelector('#hero > div').animate(
+                    [{ opacity: 0, translate: '0 12px' }, { opacity: 1, translate: '0 0' }],
+                    { duration: 650, easing }
+                );
+                dockItems.slice(1).forEach(button => {
+                    button.animate([{ opacity: 0 }, { opacity: 1 }],
+                        { duration: 400, delay: 140, easing: 'ease-out', fill: 'backwards' });
+                });
+
+                try {
+                    await expansion.finished;
+                } finally {
+                    expansion.cancel();
+                    dockNav.classList.remove('is-expanding');
+                    dockItems.forEach(button => button.style.removeProperty('--dock-expand-width'));
+                    positionDockPill(currentDockItem);
+                }
+            } finally {
+                returningHome = false;
             }
         }
 
-        window.addEventListener('scroll', setActiveDockItem);
-        window.addEventListener('resize', updatePillPosition);
+        window.addEventListener('scroll', syncDockToScroll, { passive: true });
+        document.addEventListener('scrollend', releaseDockScroll);
+        const dockResizeObserver = new ResizeObserver(() => {
+            if (!dockPress) positionDockPill(currentDockItem);
+        });
+        dockResizeObserver.observe(dockNav);
+        dockItems.forEach(item => dockResizeObserver.observe(item));
 
-        dockItems.forEach(item => {
-            item.addEventListener('click', function() {
-                if (this.hasAttribute('data-external')) return;
+        dockNav.addEventListener('pointerdown', event => {
+            if (document.body.dataset.mobileSection || dockPress || !event.isPrimary || event.button !== 0) return;
 
-                isManualClick = true;
-                clearTimeout(clickTimer);
+            suppressDockClick = false;
+            const item = event.target.closest('.dock-nav-item');
+            if (!item || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
-                dockItems.forEach(i => i.classList.remove('active'));
-                this.classList.add('active');
-                updatePillPosition();
+            const navLeft = dockNav.getBoundingClientRect().left;
+            const offset = event.clientX - navLeft - dockItemCenter(item, navLeft);
+            dockPress = {
+                pointerId: event.pointerId,
+                item,
+                origin: item,
+                startX: event.clientX,
+                offset,
+                dragged: false,
+                previousX: event.clientX,
+                previousTime: event.timeStamp,
+                shapeTimer: 0
+            };
+            item.classList.add('is-preview');
+            dockNav.classList.add('is-pressed');
+            positionDockPill(item);
+        });
 
-                clickTimer = setTimeout(() => {
-                    isManualClick = false;
-                }, 850);
-            });
+        window.addEventListener('pointermove', event => {
+            if (dockPress?.pointerId !== event.pointerId) return;
+            if (!dockPress.dragged && Math.abs(event.clientX - dockPress.startX) < 6) return;
+
+            if (!dockPress.dragged) {
+                dockNav.setPointerCapture(event.pointerId);
+                dockPress.dragged = true;
+                dockNav.classList.add('is-dragging');
+            }
+
+            const navLeft = dockNav.getBoundingClientRect().left;
+            const pointerCenter = event.clientX - navLeft - dockPress.offset;
+            const firstCenter = dockItemCenter(dockItems[0], navLeft);
+            const lastCenter = dockItemCenter(dockItems.at(-1), navLeft);
+            const limit = Math.max(firstCenter, Math.min(lastCenter, pointerCenter));
+            const overshoot = pointerCenter - limit;
+            const center = limit + overshoot / (2 + Math.abs(overshoot) / 6);
+            const item = dockItems.find(candidate => event.clientX < candidate.getBoundingClientRect().right) ?? dockItems.at(-1);
+
+            if (item !== dockPress.item) {
+                dockPress.item.classList.remove('is-preview');
+                item.classList.add('is-preview');
+                dockPress.item = item;
+            }
+            const travel = event.clientX - dockPress.previousX;
+            const time = Math.max(12, event.timeStamp - dockPress.previousTime);
+            const speed = Math.min(1, Math.abs(travel) / time);
+            dockPress.previousX = event.clientX;
+            dockPress.previousTime = event.timeStamp;
+            dockNav.style.setProperty('--dock-spread', (0.2 + speed * 0.15).toFixed(3));
+            clearTimeout(dockPress.shapeTimer);
+            dockPress.shapeTimer = setTimeout(() => dockNav.style.removeProperty('--dock-spread'), 110);
+            positionDockPill(dockPress.origin, center);
+        });
+
+        function finishDockPress(event) {
+            if (dockPress?.pointerId !== event.pointerId) return;
+
+            const { item, dragged } = dockPress;
+            const { top, bottom } = dockNav.getBoundingClientRect();
+            const releasedOverDock = event.type === 'pointerup' && event.clientY >= top - 20 && event.clientY <= bottom + 20;
+
+            clearTimeout(dockPress.shapeTimer);
+            dockNav.style.removeProperty('--dock-spread');
+            dockPress = null;
+            suppressDockClick = !releasedOverDock || dragged;
+            item.classList.remove('is-preview');
+            dockNav.classList.remove('is-pressed', 'is-dragging');
+
+            if (releasedOverDock && dragged && item.dataset.section) {
+                item.focus({ preventScroll: true });
+                item.click();
+            }
+            positionDockPill(currentDockItem);
+        }
+
+        window.addEventListener('pointerup', finishDockPress, true);
+        window.addEventListener('pointercancel', finishDockPress, true);
+        dockNav.addEventListener('lostpointercapture', event => {
+            if (event.target === dockNav && event.buttons === 0) finishDockPress(event);
+        });
+
+        dockNav.addEventListener('click', event => {
+            if (suppressDockClick && event.detail > 0) {
+                suppressDockClick = false;
+                event.preventDefault();
+                return;
+            }
+
+            const item = event.target.closest('.dock-nav-item');
+            if (!item?.dataset.section || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+            if (document.body.dataset.mobileSection) {
+                event.preventDefault();
+                returnToMobileHome(item);
+                return;
+            }
+            selectDockItem(item);
+            clearTimeout(dockScrollTimer);
+            dockScrollTimer = setTimeout(releaseDockScroll, 850);
+        });
+        syncMobileSection();
+
+        const keyboardActions = {
+            black: () => document.documentElement.classList.toggle('monochrome'),
+            telegram: () => { window.location.href = 'tg://resolve?domain=n_v_r_n'; },
+            youtube: () => window.open('https://www.youtube.com/@n_v_r_n', '_blank', 'noopener,noreferrer')
+        };
+        let typedKeys = '';
+        let lastKeyTime = 0;
+
+        document.addEventListener('keydown', event => {
+            const target = event.target;
+            if (mobileMenuQuery.matches || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey ||
+                target.isContentEditable || target.closest('input, textarea, select')) {
+                typedKeys = '';
+                return;
+            }
+            if (event.repeat) return;
+            if (!/^[a-z]$/i.test(event.key)) {
+                if (event.key !== 'Shift') typedKeys = '';
+                return;
+            }
+            if (event.timeStamp - lastKeyTime > 2000) typedKeys = '';
+            lastKeyTime = event.timeStamp;
+            typedKeys = (typedKeys + event.key.toLowerCase()).slice(-8);
+            const command = Object.keys(keyboardActions).find(word => typedKeys.endsWith(word));
+            if (command) {
+                typedKeys = '';
+                keyboardActions[command]();
+            }
         });
     </script>
     <script>
