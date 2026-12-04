@@ -554,7 +554,7 @@
         }
 
         #dock-nav {
-            --dock-spring: cubic-bezier(0.21, 1.2, 0.34, 1);
+            --dock-ease: cubic-bezier(0.22, 1, 0.36, 1);
             --dock-muted: #e2a8ad;
             contain: layout;
             border-color: rgba(255, 69, 79, 0.3);
@@ -573,13 +573,6 @@
             -webkit-backdrop-filter: blur(40px);
             backdrop-filter: blur(40px);
             pointer-events: none;
-        }
-
-        @supports (transition-timing-function: linear(0, 1.1, 1)) {
-            #dock-nav {
-                --dock-spring: linear(0, 0.512, 0.894, 1.078, 1.116, 1.084, 1.039, 1.007,
-                                      0.992, 0.99, 0.993, 0.997, 1, 1.001, 1);
-            }
         }
 
         #dock-nav.is-pressed .dock-pill-indicator {
@@ -606,8 +599,8 @@
             );
             opacity: 0.38;
             pointer-events: none;
-            transition: --dock-x 700ms var(--dock-spring), --dock-width 700ms var(--dock-spring),
-                        --dock-lift 700ms var(--dock-spring), --dock-spread 700ms var(--dock-spring);
+            transition: --dock-x 700ms var(--dock-ease), --dock-width 700ms var(--dock-ease),
+                        --dock-lift 700ms var(--dock-ease), --dock-spread 700ms var(--dock-ease);
         }
 
         .dock-pill-indicator::before,
@@ -1019,7 +1012,7 @@
             currentDockItem.removeAttribute('aria-current');
             item.setAttribute('aria-current', 'location');
             currentDockItem = item;
-            if (!dockPress) positionDockPill(item);
+            if (!dockPress?.dragged) positionDockPill(item);
         }
 
         function syncDockToScroll(y = window.scrollY, height = window.innerHeight, scrollRange = document.documentElement.scrollHeight - height) {
@@ -1046,6 +1039,11 @@
         function releaseDockScroll() {
             clearTimeout(dockScrollTimer);
             dockScrollTimer = 0;
+        }
+
+        function deferDockScrollRelease(delay) {
+            clearTimeout(dockScrollTimer);
+            dockScrollTimer = setTimeout(releaseDockScroll, delay);
         }
 
         async function expandHomeDock(compactWidth) {
@@ -1106,8 +1104,10 @@
             }
         }
 
-        window.addEventListener('scroll', queueScrollUpdate, { passive: true });
-        document.addEventListener('scrollend', releaseDockScroll);
+        window.addEventListener('scroll', () => {
+            if (dockScrollTimer) deferDockScrollRelease(200);
+            queueScrollUpdate();
+        }, { passive: true });
         function invalidateScrollLayout() {
             dockSectionBounds = null;
             queueScrollUpdate();
@@ -1117,7 +1117,7 @@
         scrollResizeObserver.observe(document.body);
         dockSections.forEach(({ section }) => scrollResizeObserver.observe(section));
         const dockResizeObserver = new ResizeObserver(() => {
-            if (!dockPress && !dockNav.classList.contains('is-expanding')) positionDockPill(currentDockItem);
+            if (!dockPress?.dragged && !dockNav.classList.contains('is-expanding')) positionDockPill(currentDockItem);
         });
         dockResizeObserver.observe(dockNav);
         dockItems.forEach(item => dockResizeObserver.observe(item));
@@ -1150,9 +1150,6 @@
                 frame: 0,
                 shapeTimer: 0
             };
-            item.classList.add('is-preview');
-            dockNav.classList.add('is-pressed');
-            positionDockPill(item);
         });
 
         window.addEventListener('pointermove', event => {
@@ -1162,7 +1159,9 @@
             if (!dockPress.dragged) {
                 dockNav.setPointerCapture(event.pointerId);
                 dockPress.dragged = true;
-                dockNav.classList.add('is-dragging');
+                dockPress.item.classList.add('is-preview');
+                dockNav.classList.add('is-pressed', 'is-dragging');
+                positionDockPill(dockPress.item);
             }
 
             const travel = event.clientX - dockPress.previousX;
@@ -1198,16 +1197,18 @@
         function finishDockPress(event) {
             if (dockPress?.pointerId !== event.pointerId) return;
 
-            const { item, dragged, frame, bounds, previousX } = dockPress;
+            const { item, dragged, frame, bounds, previousX, shapeTimer } = dockPress;
             const { top, bottom } = dockNav.getBoundingClientRect();
             const releasedOverDock = event.type === 'pointerup' && event.clientY >= top - 20 && event.clientY <= bottom + 20;
-            const selectedItem = frame ? (bounds.find(button => previousX < button.right) ?? bounds.at(-1)).item : item;
-
-            cancelAnimationFrame(frame);
-            clearTimeout(dockPress.shapeTimer);
-            dockPill.style.removeProperty('--dock-spread');
             dockPress = null;
             suppressDockClick = !releasedOverDock || dragged;
+            if (!dragged) return;
+
+            const selectedItem = frame ? (bounds.find(button => previousX < button.right) ?? bounds.at(-1)).item : item;
+            const previousItem = currentDockItem;
+            cancelAnimationFrame(frame);
+            clearTimeout(shapeTimer);
+            dockPill.style.removeProperty('--dock-spread');
             item.classList.remove('is-preview');
             dockNav.classList.remove('is-pressed', 'is-dragging');
 
@@ -1215,7 +1216,7 @@
                 selectedItem.focus({ preventScroll: true });
                 selectedItem.click();
             }
-            positionDockPill(currentDockItem);
+            if (currentDockItem === previousItem) positionDockPill(currentDockItem);
         }
 
         window.addEventListener('pointerup', finishDockPress, true);
@@ -1239,9 +1240,8 @@
                 returnToMobileHome(item);
                 return;
             }
+            deferDockScrollRelease(850);
             selectDockItem(item);
-            clearTimeout(dockScrollTimer);
-            dockScrollTimer = setTimeout(releaseDockScroll, 850);
         });
         const entryUrl = new URL(location.href);
         const cameFromError = entryUrl.searchParams.get('from') === 'error';
