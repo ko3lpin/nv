@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#060608">
+    <meta name="description" content="xne — трек nvrn. Слушай на музыкальных площадках.">
+    <title>xne</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+    <style>
+        body {
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        img {
+            -webkit-user-drag: none;
+            -webkit-touch-callout: none;
+        }
+        :root {
+            font-size: 100%;
+            --release-width: 27rem;
+            scrollbar-width: none;
+            color-scheme: dark;
+            --background: #060608;
+            --text: #f0f0f2;
+            --muted: #a7a7ae;
+            --line: #29292f;
+            --mono: "Cascadia Mono", "Courier New", monospace;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        html::-webkit-scrollbar { display: none; }
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font: 1rem/1.4 Arial, sans-serif;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        :focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+        .crt-overlay, .crt-vignette, .ambient-glow {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .crt-overlay {
+            z-index: 4;
+            background: repeating-linear-gradient(transparent 0 2px, #000 2px 4px);
+            opacity: .045;
+        }
+
+        .crt-vignette {
+            background: radial-gradient(ellipse at 50% 38%, transparent 30%, #000b 100%);
+        }
+
+        .ambient-glow {
+            overflow: hidden;
+            background: radial-gradient(ellipse at 50% 24%, #373941 0, #15161b 32%, #08090b 72%);
+        }
+
+        .ambient-glow::before, .ambient-glow::after {
+            content: "";
+            position: absolute;
+            width: 80vw;
+            height: 118vh;
+            border-radius: 50%;
+            border: 1px solid #cfd7e542;
+            box-shadow: 0 2px 14px #d2dbef24, 0 12px 65px #a9b8d21a, inset 0 -1px 4px #e5ebf220;
+            transform: rotate(34deg);
+            animation: arc-light 16s ease-in-out infinite alternate;
+        }
+
+        .ambient-glow::before { left: -59vw; top: -30vh; }
+        .ambient-glow::after { right: -60vw; bottom: -38vh; animation-delay: -11s; }
+
+        @keyframes arc-light {
+            from { opacity: .48; }
+            to { opacity: 1; }
+        }
+
+        .energy-field {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .spark {
+            position: absolute;
+            top: var(--y);
+            left: var(--x);
+            width: var(--size);
+            height: 2px;
+            opacity: calc(var(--light) * .7);
+            background: linear-gradient(90deg, transparent, #8290a8 24%, #f4f7ff 56%, #a5aec2 71%, transparent);
+            transform: translate(-50%, -50%) rotate(var(--angle));
+        }
+
+        .spark.drift {
+            animation: energy-drift var(--speed) ease-in-out var(--delay) infinite;
+        }
+
+        .spark.flare::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 56%;
+            width: 2px;
+            height: calc(var(--size) * .48);
+            background: linear-gradient(transparent, #f8fbff, transparent);
+            transform: translate(-50%, -50%);
+        }
+
+        .spark.shard {
+            height: calc(var(--size) * .4);
+            background: #d5dff5;
+            clip-path: polygon(0 65%, 78% 0, 100% 34%, 20% 100%);
+        }
+
+        .spark.dust {
+            height: var(--size);
+            border-radius: 50%;
+            background: #e6eeff;
+            box-shadow: 0 0 .45rem #aabdf4;
+        }
+
+        @keyframes energy-drift {
+            0%, 100% { opacity: calc(var(--light) * .5); }
+            48% {
+                opacity: var(--light);
+                transform: translate(calc(-50% + var(--drift)), calc(-50% - .5rem)) rotate(var(--angle)) scale(1.14);
+            }
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 3rem 1.5rem;
+        }
+
+        .masthead {
+            width: min(100%, var(--release-width));
+            display: flex;
+            align-items: center;
+            gap: 1.15rem;
+            margin-bottom: 1.6rem;
+        }
+        .masthead::before, .masthead::after { content: ""; flex: 1; height: 1px; background: #ffffff28; }
+        .wordmark { color: var(--muted); font: 700 .875rem/1.3 var(--mono); letter-spacing: .24em; text-transform: uppercase; }
+        .release { width: 100%; max-width: var(--release-width); }
+        .cover {
+            margin: 0;
+            border: 1px solid #bfc5d04d;
+            border-radius: 1rem;
+            overflow: hidden;
+            background: #111216;
+            box-shadow: 0 1.25rem 3rem #0009;
+        }
+
+        .cover picture, .cover img {
+            display: block;
+        }
+
+        .cover img {
+            width: 100%;
+            height: auto;
+        }
+
+        .track-title {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: .9rem 1.3rem 1.15rem;
+            border-top: 1px solid #cbd1db55;
+            background: linear-gradient(110deg, #26282e, #121317 72%);
+        }
+        h1 { margin: 0; font: italic 900 clamp(3rem, 8vw, 4.25rem)/1 "Arial Black", Arial, sans-serif; letter-spacing: -.075em; }
+        .artist { margin: 0; color: #bfc0ca; font: 700 .9rem/1.4 var(--mono); letter-spacing: .25em; text-transform: uppercase; }
+        .platforms { margin: 1.25rem 0 1.75rem; }
+        .platforms ul { display: grid; gap: .65rem; list-style: none; padding: 0; margin: 0; }
+        .platform-card {
+            display: grid;
+            grid-template-columns: 1.8rem minmax(0, 1fr) auto;
+            align-items: center;
+            min-height: 3.5rem;
+            gap: .7rem;
+            padding: .9rem 1.1rem;
+            border: 1px solid #83879544;
+            border-radius: .75rem;
+            background: #17181df2;
+            transition: background-color .2s, border-color .2s;
+        }
+
+        .platform-card:hover, .platform-card:focus-visible {
+            border-color: #828590;
+            background-color: #26272e;
+        }
+
+        .service { font-size: 1rem; font-weight: 600; }
+        .service-mark {
+            display: block;
+            justify-self: center;
+            color: #d9d9df;
+            font-size: 1.25rem;
+            line-height: 1;
+        }
+
+        .yandex-svg { width: 1.25rem; height: 1.25rem; fill: currentColor; }
+        .listen { color: var(--muted); font: .8125rem/1 var(--mono); }
+        .site-footer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            margin-top: auto;
+            padding-top: 1.5rem;
+        }
+
+        .socials {
+            display: flex;
+            gap: 1.75rem;
+            color: #6b7280;
+            font-size: 1.125rem;
+            line-height: 1.75rem;
+        }
+
+        .socials a { transition: color .15s ease; }
+        .socials a[aria-label="Telegram"] { --brand-color: #26a5e4; }
+        .socials a[aria-label="YouTube"] { --brand-color: #ff0033; }
+        .socials a:hover, .socials a:focus-visible { color: var(--brand-color); }
+
+        .copyright {
+            margin: 0;
+            color: #6b7280;
+            font: .6875rem/1.4 var(--mono);
+            letter-spacing: .1em;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .ambient-glow, .energy-field {
+                animation: backdrop-in 1.15s ease-out both;
+            }
+
+            .masthead, .cover, .platforms, .site-footer {
+                animation: release-in 1s cubic-bezier(.22, .61, .36, 1) both;
+            }
+
+            .masthead { animation-delay: .08s; }
+            .cover { animation-delay: .17s; }
+            .platforms { animation-delay: .36s; }
+            .site-footer { animation-delay: .5s; }
+
+            @keyframes backdrop-in {
+                from { opacity: 0; }
+            }
+
+            @keyframes release-in {
+                from { opacity: 0; transform: translateY(.65rem); }
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-glow" aria-hidden="true"></div>
+    <div class="crt-vignette" aria-hidden="true"></div>
+    <div class="crt-overlay" aria-hidden="true"></div>
+    <div class="energy-field" aria-hidden="true"></div>
+
+    <div class="main-container">
+        <header class="masthead">
+            <span class="wordmark">[ nvrn ]</span>
+        </header>
+
+        <main class="release">
+            <figure class="cover">
+                <picture>
+                    <source srcset="xne.webp" type="image/webp">
+                    <img src="xne.png" width="3000" height="3000" fetchpriority="high" alt="Чёрно-белая обложка xne — портрет в зеркальных очках">
+                </picture>
+                <figcaption class="track-title">
+                    <h1>xne</h1>
+                    <p class="artist">nvrn</p>
+                </figcaption>
+            </figure>
+
+            <nav class="platforms" id="platforms" aria-label="Музыкальные площадки">
+                <ul>
+                    <li><a class="platform-card" href="https://music.yandex.ru/album/45089481" target="_blank" rel="noopener noreferrer"><svg class="service-mark yandex-svg" viewBox="0 0 640 640" aria-hidden="true"><path d="M345.1 379.8L257.7 576L194 576L290 366.2C244.9 343.3 214.8 301.8 214.8 225.1C214.7 117.7 282.8 64 363.7 64L446 64L446 576L390.9 576L390.9 379.8L345.1 379.8zM390.9 110.5L361.5 110.5C317.1 110.5 274.1 139.9 274.1 225.1C274.1 307.4 313.5 333.9 361.5 333.9L390.9 333.9L390.9 110.5z"/></svg><span class="service">Яндекс Музыка</span><span class="listen" aria-hidden="true">Слушать</span></a></li>
+                    <li><a class="platform-card" href="https://vk.ru/music/album/-2000181112_30181112" target="_blank" rel="noopener noreferrer"><i class="service-mark fa-brands fa-vk" aria-hidden="true"></i><span class="service">VK Музыка</span><span class="listen" aria-hidden="true">Слушать</span></a></li>
+                    <li><a class="platform-card" href="https://open.spotify.com/album/3gHPE4bvp5OAkB1ebgXHfx" target="_blank" rel="noopener noreferrer"><i class="service-mark fa-brands fa-spotify" aria-hidden="true"></i><span class="service">Spotify</span><span class="listen" aria-hidden="true">Listen</span></a></li>
+                    <li><a class="platform-card" href="https://music.apple.com/ru/album/xne-single/6836752577" target="_blank" rel="noopener noreferrer"><i class="service-mark fa-brands fa-apple" aria-hidden="true"></i><span class="service">Apple Music</span><span class="listen" aria-hidden="true">Listen</span></a></li>
+                    <li><a class="platform-card" href="https://www.youtube.com/playlist?list=OLAK5uy_kYKRSaQg-xQD7TvnHeW-h6HHw0RETJ7SY" target="_blank" rel="noopener noreferrer"><i class="service-mark fa-brands fa-youtube" aria-hidden="true"></i><span class="service">YouTube</span><span class="listen" aria-hidden="true">Play</span></a></li>
+                </ul>
+            </nav>
+        </main>
+
+        <footer class="site-footer">
+            <nav class="socials" aria-label="Профили артиста">
+                <a href="https://t.me/n_v_r_n" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><i class="fa-brands fa-telegram" aria-hidden="true"></i></a>
+                <a href="https://www.youtube.com/@n_v_r_n" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fa-brands fa-youtube" aria-hidden="true"></i></a>
+            </nav>
+            <p class="copyright">© 2026 nvrn</p>
+        </footer>
+    </div>
+
+    <script>
+        const energyField = document.querySelector('.energy-field');
+        const release = document.querySelector('.release');
+        const sparkShapes = [
+            { name: 'flare', size: 34, variation: 26 },
+            { name: 'shard', size: 6, variation: 12 },
+            { name: 'streak', size: 24, variation: 35 },
+            { name: 'dust', size: 2, variation: 3 }
+        ];
+        let lastWidth = 0;
+        let lastRows = 0;
+        let sparkRefresh;
+
+        function scatterSparks() {
+            const { clientWidth: width, clientHeight: height } = energyField;
+            const sideWidth = (width - release.offsetWidth) / 2;
+            const columns = Math.max(1, Math.min(6, Math.ceil(sideWidth / 245)));
+            const rows = Math.max(4, Math.min(8, Math.round(height / 235) + 1));
+            if (width === lastWidth && rows === lastRows) return;
+            lastWidth = width;
+            lastRows = rows;
+            const scale = Math.min(1.25, Math.max(.4, sideWidth / 210));
+            const sparks = document.createDocumentFragment();
+            let seed = 2347;
+
+            function random() {
+                seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+                return seed / 4294967296;
+            }
+
+            for (const side of [-1, 1]) {
+                for (let column = 0; column < columns; column++) {
+                    for (let row = 0; row < rows; row++) {
+                        const edgeRow = row === 0 || row === rows - 1;
+                        const shape = sparkShapes[column === 0 && edgeRow ? 0 : Math.floor(random() * sparkShapes.length)];
+                        const distance = column === 0
+                            ? 11 + random() * Math.min(19, sideWidth * .3)
+                            : 34 + (sideWidth - 76) * (column - .6 + random() * .65) / (columns - 1);
+                        const stagger = (random() - .5) * (edgeRow ? .12 : .85);
+                        const rowFraction = (row + stagger) / (rows - 1);
+                        const spark = document.createElement('span');
+                        spark.className = 'spark ' + shape.name;
+                        spark.style.setProperty('--x', (side < 0 ? distance : width - distance) + 'px');
+                        spark.style.setProperty('--y', `clamp(12px, calc(${rowFraction * 100}% + ${14 - rowFraction * 28}px), calc(100% - 12px))`);
+                        spark.style.setProperty('--size', ((shape.size + random() * shape.variation) * scale) + 'px');
+                        spark.style.setProperty('--angle', (-60 + random() * 108) + 'deg');
+                        spark.style.setProperty('--drift', (-side * (4 + random() * 9)) + 'px');
+                        spark.style.setProperty('--light', .56 + random() * .42);
+                        spark.style.setProperty('--speed', (6 + random() * 8) + 's');
+                        spark.style.setProperty('--delay', (-random() * 12) + 's');
+                        spark.classList.toggle('drift', column === 0 && row % 2 === 0);
+                        sparks.append(spark);
+                    }
+                }
+            }
+
+            energyField.replaceChildren(sparks);
+        }
+
+        const sparkObserver = new ResizeObserver(() => {
+            clearTimeout(sparkRefresh);
+            sparkRefresh = setTimeout(scatterSparks, 120);
+        });
+
+        requestAnimationFrame(() => requestAnimationFrame(() => sparkObserver.observe(energyField)));
+    </script>
+    <script>
+        document.addEventListener('copy', event => event.preventDefault());
+        for (const type of ['contextmenu', 'dragstart']) {
+            document.addEventListener(type, event => {
+                if (event.target instanceof HTMLImageElement) event.preventDefault();
+            });
+        }
+    </script>
+</body>
+</html>
