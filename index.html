@@ -337,6 +337,9 @@
         .hover-youtube:hover { color: #FF0000; text-shadow: 0 0 20px rgba(255, 0, 0, 0.5); }
         .hover-youtube:hover::after { background: #FF0000; }
 
+        .hover-discord:hover { color: #858fff; text-shadow: 0 0 20px rgba(88, 101, 242, 0.5); }
+        .hover-discord:hover::after { background: #858fff; }
+
         .hover-vk { transition: color 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), text-shadow 0.4s ease; }
         .hover-vk:hover { color: #0077FF; text-shadow: 0 0 20px rgba(0, 119, 255, 0.5); }
         .hover-vk:hover::after { background: #0077FF; }
@@ -511,9 +514,11 @@
             body[data-mobile-section="socials"] > section:not(#socials),
             body[data-mobile-section="contact"] > section:not(#contact) { display: none; }
             body[data-mobile-section] #dock-nav .dock-nav-item:not([data-section="hero"]) { display: none; }
-            #dock-nav.is-expanding { overflow: clip; pointer-events: none; }
-            #dock-nav.is-expanding .dock-nav-item { flex: 0 0 var(--dock-expand-width); }
         }
+
+        #dock-nav.is-expanding { overflow: clip; pointer-events: none; }
+        #dock-nav.is-expanding .dock-nav-item { flex: 0 0 var(--dock-expand-width); }
+        body.returning-from-error { opacity: 1; transition: none; }
 
         @media (min-width: 768px) {
             html.monochrome { filter: grayscale(1); }
@@ -769,7 +774,7 @@
     <section id="socials" class="py-28 px-6 bg-white/[0.02] reveal">
         <div class="max-w-5xl mx-auto text-center">
             <h2 class="font-syne text-3xl md:text-5xl font-bold mb-20 uppercase tracking-tighter">Social media</h2>
-            <div class="flex flex-wrap justify-center gap-16">
+            <div class="flex flex-wrap justify-center gap-x-8 gap-y-10 sm:gap-16">
                 <a href="https://t.me/n_v_r_n" target="_blank" rel="noopener noreferrer" class="social-link hover-telegram text-4xl flex flex-col items-center">
                     <i class="fa-brands fa-telegram"></i>
                     <span class="text-[10px] mt-3 uppercase tracking-[0.2em] font-bold">Telegram</span>
@@ -777,6 +782,10 @@
                 <a href="https://www.youtube.com/@n_v_r_n" target="_blank" rel="noopener noreferrer" class="social-link hover-youtube text-4xl flex flex-col items-center">
                     <i class="fa-brands fa-youtube"></i>
                     <span class="text-[10px] mt-3 uppercase tracking-[0.2em] font-bold">YouTube</span>
+                </a>
+                <a href="https://discord.gg/DyjR9SD75c" target="_blank" rel="noopener noreferrer" class="social-link hover-discord text-4xl flex flex-col items-center">
+                    <i class="fa-brands fa-discord" aria-hidden="true"></i>
+                    <span class="text-[10px] mt-3 uppercase tracking-[0.2em] font-bold">Discord</span>
                 </a>
             </div>
         </div>
@@ -1039,6 +1048,36 @@
             dockScrollTimer = 0;
         }
 
+        async function expandHomeDock(compactWidth) {
+            const expandedWidth = dockNav.getBoundingClientRect().width;
+            const easing = 'cubic-bezier(0.35, 0, 0.25, 1)';
+            dockItems.forEach(button => {
+                button.style.setProperty('--dock-expand-width', `${button.getBoundingClientRect().width}px`);
+            });
+            dockNav.classList.add('is-expanding');
+            const expansion = dockNav.animate(
+                [{ width: `${compactWidth}px` }, { width: `${expandedWidth}px` }],
+                { duration: 650, easing, fill: 'both' }
+            );
+            document.querySelector('#hero > div').animate(
+                [{ opacity: 0, translate: '0 12px' }, { opacity: 1, translate: '0 0' }],
+                { duration: 650, easing }
+            );
+            dockItems.slice(1).forEach(button => {
+                button.animate([{ opacity: 0 }, { opacity: 1 }],
+                    { duration: 400, delay: 140, easing: 'ease-out', fill: 'backwards' });
+            });
+
+            try {
+                await expansion.finished;
+            } finally {
+                expansion.cancel();
+                dockNav.classList.remove('is-expanding');
+                dockItems.forEach(button => button.style.removeProperty('--dock-expand-width'));
+                positionDockPill(currentDockItem);
+            }
+        }
+
         async function returnToMobileHome(item) {
             if (returningHome) return;
             returningHome = true;
@@ -1061,35 +1100,7 @@
                 window.scrollTo({ top: 0, behavior: 'instant' });
                 selectDockItem(item);
                 positionDockPill(item);
-                if (!animate) return;
-
-                const expandedWidth = dockNav.getBoundingClientRect().width;
-                const easing = 'cubic-bezier(0.35, 0, 0.25, 1)';
-                dockItems.forEach(button => {
-                    button.style.setProperty('--dock-expand-width', `${button.getBoundingClientRect().width}px`);
-                });
-                dockNav.classList.add('is-expanding');
-                const expansion = dockNav.animate(
-                    [{ width: `${compactWidth}px` }, { width: `${expandedWidth}px` }],
-                    { duration: 650, easing, fill: 'both' }
-                );
-                document.querySelector('#hero > div').animate(
-                    [{ opacity: 0, translate: '0 12px' }, { opacity: 1, translate: '0 0' }],
-                    { duration: 650, easing }
-                );
-                dockItems.slice(1).forEach(button => {
-                    button.animate([{ opacity: 0 }, { opacity: 1 }],
-                        { duration: 400, delay: 140, easing: 'ease-out', fill: 'backwards' });
-                });
-
-                try {
-                    await expansion.finished;
-                } finally {
-                    expansion.cancel();
-                    dockNav.classList.remove('is-expanding');
-                    dockItems.forEach(button => button.style.removeProperty('--dock-expand-width'));
-                    positionDockPill(currentDockItem);
-                }
+                if (animate) await expandHomeDock(compactWidth);
             } finally {
                 returningHome = false;
             }
@@ -1232,7 +1243,21 @@
             clearTimeout(dockScrollTimer);
             dockScrollTimer = setTimeout(releaseDockScroll, 850);
         });
+        const entryUrl = new URL(location.href);
+        const cameFromError = entryUrl.searchParams.get('from') === 'error';
+        if (cameFromError) {
+            entryUrl.searchParams.delete('from');
+            const sectionLink = headerMenuLinks.find(link => link.hash === entryUrl.hash);
+            history.replaceState(sectionLink ? { mobileSection: sectionLink.hash } : null, '', entryUrl);
+        }
         syncMobileSection();
+        if (cameFromError && entryUrl.hash === '#hero' && !reducedMotionQuery.matches) {
+            document.body.classList.add('returning-from-error');
+            document.querySelector('#hero .reveal').classList.add('active');
+            document.querySelector('#hero .reveal .reveal')?.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            expandHomeDock(70).finally(() => document.body.classList.remove('returning-from-error'));
+        }
 
         const keyboardActions = {
             black: () => document.documentElement.classList.toggle('monochrome'),

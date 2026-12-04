@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nvrn-offline-v1';
+const CACHE_NAME = 'nvrn-offline-v2';
 const OFFLINE_URL = new URL('offline.html', self.registration.scope).href;
 
 self.addEventListener('install', event => {
